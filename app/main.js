@@ -1,8 +1,8 @@
-import { fridgeConstraints, metaTasks, omniTasks, releaseRepository, repository } from "./task-catalog.js";
+import { fridgeConstraints, metaTasks, omniTasks, releaseRepository, repository } from "./task-catalog.js?v=2";
 import { bindStageCode, showPython } from "../views/code-view.js";
-import { setSegmentationSource, showStagePerception } from "../views/perception-view.js";
-import { configureRun } from "./run-controller.js";
-import { loadWorkbench, prepareWorkbench } from "./task-data.js";
+import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=2";
+import { configureRun, prepareSolver } from "./run-controller.js?v=2";
+import { loadWorkbench, prepareWorkbench } from "./task-data.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const selector = $("omni-source-select");
@@ -168,7 +168,10 @@ function selectPlatform(selected, syncHash = false) {
     button.type = "button";
     button.dataset.id = task.id;
     button.textContent = task.title;
-    button.addEventListener("click", () => selectTask(task));
+    button.addEventListener("click", () => {
+      void selectTask(task);
+      prepareSolver();
+    });
     return button;
   }));
   void selectTask(current[0]);
@@ -179,7 +182,10 @@ function mountPlatform() {
 }
 
 for (const tab of document.querySelectorAll(".platform-tabs [data-platform]")) {
-  tab.addEventListener("click", () => selectPlatform(tab.dataset.platform, true));
+  tab.addEventListener("click", () => {
+    selectPlatform(tab.dataset.platform, true);
+    prepareSolver();
+  });
 }
 
 async function readAsset(url) {
@@ -196,9 +202,14 @@ try {
   if (!sources.parser || !Array.isArray(frameSources.fridge)) throw new Error("Incomplete demo manifest.");
   setSegmentationSource(sources.parser);
   mountPlatform();
-  window.addEventListener("hashchange", () => {
-    if (["#studio", "#omnigibson"].includes(location.hash)) mountPlatform();
-  });
+  const prepareStudio = () => {
+    if (["#studio", "#omnigibson"].includes(location.hash)) {
+      mountPlatform();
+      prepareSolver();
+    }
+  };
+  prepareStudio();
+  window.addEventListener("hashchange", prepareStudio);
 } catch (error) {
   $("simulation-workbench").querySelector(".omni-grid").hidden = true;
   const loading = $("workbench-loading");

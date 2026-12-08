@@ -183,6 +183,7 @@ function disposeFixture(group) {
 export function createOptimizerView(viewport) {
   const touch = matchMedia("(pointer: coarse)").matches;
   const limitedGraphics = touch || (navigator.deviceMemory ?? 8) <= 4;
+  const geometryState = viewport.parentElement.querySelector("#fridge-geometry-state");
   const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: false, powerPreference: "low-power" });
   const gl = renderer.getContext();
   const dbg = gl?.getExtension("WEBGL_debug_renderer_info");
@@ -233,7 +234,9 @@ export function createOptimizerView(viewport) {
   };
   const reset = () => {
     const target = workbench ? new THREE.Vector3(...workbench.pivot) : viewTarget;
-    camera.position.copy(viewPosition).add(target).sub(viewTarget);
+    const orbitOffset = viewPosition.clone().sub(viewTarget);
+    if (workbench && !workbench.sensor) orbitOffset.multiplyScalar(.72);
+    camera.position.copy(target).add(orbitOffset);
     controls.target.copy(target);
     controls.update();
     render();
@@ -253,7 +256,7 @@ export function createOptimizerView(viewport) {
   hand.scale.setScalar(.025);
   hand.visible = false;
   scene.add(hand);
-  return { reset, show: ({ trial, solution, cursor, pose, closing, angle, candidateAngle, followHinge, focus, fixture, penConstraint }) => {
+  return { reset, show: ({ trial, solution, cursor, pose, closing, angle, candidateAngle, followHinge, focus, fixture, orientationGuide }) => {
     const nextFixture = fixture?.id ?? "fridge";
     if (nextFixture !== fixtureId) {
       fixtureId = nextFixture;
@@ -325,12 +328,32 @@ export function createOptimizerView(viewport) {
       }
     }
     if (workbench?.penAxis) {
-      workbench.openingGuide.visible = Boolean(penConstraint);
-      workbench.penAxis.visible = Boolean(penConstraint);
+      workbench.openingGuide.visible = orientationGuide;
+      workbench.penAxis.visible = orientationGuide;
       workbench.penAxis.position.set(-.115, 0, 0)
         .applyQuaternion(workbench.moving.quaternion).add(workbench.moving.position);
-      workbench.penAxis.setDirection(positionTo.set(1, 0, 0).applyQuaternion(workbench.moving.quaternion));
+      workbench.penAxis.setDirection(positionTo.fromArray(fixture.directions["pen axis"])
+        .applyQuaternion(workbench.moving.quaternion));
     }
+    let geometryLabel = "";
+    if (fixture?.id === "typing") {
+      geometryLabel = closing >= .99 ? "Gripper closed" : closing > 0 ? "Gripper closing" : "Gripper open";
+    } else if (fixture?.id === "pen" && orientationGuide) {
+      const cosine = positionTo.fromArray(fixture.directions["pen axis"])
+        .applyQuaternion(workbench.moving.quaternion).dot(up);
+      const tilt = THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(cosine, -1, 1)));
+      geometryLabel = `Pen tilt from vertical: ${tilt.toFixed(1)}°`;
+    } else if (fixture?.id === "carrot" && orientationGuide) {
+      const normalDot = positionTo.fromArray(fixture.directions["blade normal"])
+        .applyQuaternion(workbench.moving.quaternion).dot(up);
+      const tilt = THREE.MathUtils.radToDeg(Math.asin(Math.min(1, Math.abs(normalDot))));
+      const direction = positionTo.fromArray(fixture.directions["blade axis"]).applyQuaternion(workbench.moving.quaternion);
+      const carrot = positionFrom.fromArray(fixture.fixed["carrot axis"]);
+      const angle = THREE.MathUtils.radToDeg(Math.acos(Math.min(1, Math.abs(direction.dot(carrot)))));
+      geometryLabel = `Blade tilt from vertical: ${tilt.toFixed(1)}° · blade to carrot axis: ${angle.toFixed(1)}°`;
+    }
+    geometryState.hidden = !geometryLabel;
+    if (geometryState.textContent !== geometryLabel) geometryState.textContent = geometryLabel;
     render();
   } };
 }
