@@ -1,358 +1,261 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Geometric Constraint as General Interface for Robot Manipulation">
-
-    <title>Geometric Constraint as General Interface for Robot Manipulation</title>
-    <!-- Bootstrap core CSS -->
-    <!--link href="bootstrap.min.css" rel="stylesheet"-->
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-    <link rel="stylesheet " type="text/css " href="slick/slick.css" />
-    <link rel="stylesheet " type="text/css " href="slick/slick-theme.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-
-    <!-- Custom styles for this template -->
-    <link href="offcanvas.css" rel="stylesheet">
-    <!--    <link rel="icon" href="img/favicon.gif" type="image/gif">-->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="description" content="Explore GeoManip, Geometric Constraints as General Interfaces for Robot Manipulation. Run the OmniGibson and Meta-World demos, inspect the constraint code, and read the paper.">
+  <link rel="canonical" href="https://geoconstraintmanip.github.io/">
+  <title>GeoManip · Geometric Constraints for Robot Manipulation</title>
+  <link rel="icon" type="image/png" href="assets/mark.png">
+  <link rel="stylesheet" href="styles/site.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+  <script type="module" src="app/main.js"></script>
+  <link rel="stylesheet" href="styles/workbench.css">
 </head>
-
 <body>
-    <div class="jumbotron jumbotron-fluid">
-        <div class="container"></div>
-        <h1 style="text-align: center; font-size: 48px">Geometric Constraint as General Interface for Robot Manipulation</h1>
-        <div class="authors">
-        <div style="text-align: center; font-size: 24px;"><a href="https://CUHKWilliam.github.io">Weiliang Tang </a>, Jia-Hui Pan,<a href="https://www4.mae.cuhk.edu.hk/peoples/liu-yun-hui/">Yun-Hui Liu</a>, <a href="https://msc.berkeley.edu/people/tomizuka.html">Masayoshi Tomizuka</a>,</div>
-        <div style="text-align: center; font-size: 24px;"> <a href="https://www.cs.columbia.edu/~lierranli/">Li Erran Li</a>, <a href="https://www.cse.cuhk.edu.hk/~cwfu/">Chi-Wing Fu<sup>*</sup></a>, <a href="https://dingmyu.github.io"> Mingyu Ding</a></div>
-            
-        <div class="small container">
-            <div class="row align-items-center">
-                <div class="col justify-content-center"><img src="img/cuhk.png" width="100%"></div>
-                <div class="col justify-content-center"><img src="img/ucb.svg" width="100%"></div>
-                <div class="col justify-content-center"><img src="img/amz.png" width="100%"></div>
-                <div class="col justify-content-center"><img src="img/hkclr.png" width="100%"></div>
-                <div class="col justify-content-center"><img src="img/msc.jpg" width="100%"></div>
-            </div>
-        </div>
-
+  <header class="site-header">
+    <div class="header-inner layout">
+      <a class="wordmark" href="#top" aria-label="GeoManip home"><span class="brand-mark" aria-hidden="true"></span><span>GeoManip</span></a>
+      <nav aria-label="Main">
+        <a href="#video">Overview Video</a>
+        <a href="#omnigibson">Interactive Studio</a>
+        <a href="#method">Method</a>
+        <a href="#paper">Paper</a>
+      </nav>
+      <a class="header-code" href="https://github.com/CUHKWilliam/GeoManip-release/tree/release/geomanip-demo">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>Source code</span>
+      </a>
     </div>
+  </header>
 
-    <div class="btn-container" style="text-align: center;font-size: 18px;">
-        <a href="https://arxiv.org/pdf/2501.09783"><span class="button-34"><i class="fa fa-file-pdf-o"></i> Paper</span></a>
-        <a href="https://github.com/CUHKWilliam/GeoManip-release"><span class="button-34"><i class="fa fa-file-code-o"></i> Code</span></a>
+  <main id="top">
+    <section class="hero-band" aria-labelledby="title">
+      <div class="hero layout">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Robot Manipulation Research · Interactive Studio</p>
+          <h1 id="title">Geo<span>Manip</span></h1>
+          <p class="hero-subtitle">Geometric Constraints as General Interfaces for Robot Manipulation</p>
+          <p class="authors">Weiliang Tang, Jia-Hui Pan, Yun-Hui Liu, Masayoshi Tomizuka, Li Erran Li, Chi-Wing Fu, Mingyu Ding</p>
+          <div class="hero-links">
+            <a class="button primary" href="#omnigibson">Open Interactive Studio</a>
+            <a class="button secondary" href="https://arxiv.org/abs/2501.09783">Paper (arXiv)</a>
+            <a class="button secondary" href="https://github.com/CUHKWilliam/GeoManip-release/tree/release/geomanip-demo">Code</a>
+            <a class="button ghost" href="#method">Method ↓</a>
+          </div>
+        </div>
+
+        <figure class="hero-video-card" id="video">
+          <div class="hero-video-frame">
+            <video controls playsinline preload="none" poster="assets/shelf-place.webp" aria-label="GeoManip full overview video">
+              <source src="assets/paper/publication_video.mp4" type="video/mp4">
+            </video>
+          </div>
+          <figcaption>
+            <span class="caption-title">GeoManip Overview Video · Simulation &amp; Real-World Demonstrations</span>
+            <span class="caption-badge">OmniGibson · Meta-World · Real Robot</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section layout" id="studio" aria-labelledby="studio-title">
+      <span id="omnigibson" class="anchor-target" aria-hidden="true"></span>
+      <div class="studio-header-row">
+        <div class="section-heading">
+          <p class="eyebrow" id="studio-eyebrow">Interactive Studio · OmniGibson &amp; Meta-World</p>
+          <h2 id="studio-title">Manipulation Studio</h2>
+          <p id="studio-subtitle">Switch between OmniGibson and Meta-World (MuJoCo) tasks. Press Run to execute SAM mask selection, geometric constraint evaluation, and live 3D waypoint solving in your browser.</p>
+        </div>
+        <div class="platform-tabs" role="tablist" aria-label="Simulator suite">
+          <button type="button" id="tab-omni" role="tab" data-platform="omni" aria-selected="true">
+            <strong>OmniGibson</strong>
+            <span>4 tasks · Reconstructed 3D</span>
+          </button>
+          <button type="button" id="tab-meta" role="tab" data-platform="meta" aria-selected="false">
+            <strong>Meta-World</strong>
+            <span>4 tasks · MuJoCo RGB-D</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="omni-host">
+        <div id="simulation-workbench">
+          <p id="workbench-loading" role="status" hidden></p>
+          <div class="omni-task-controls">
+            <div class="omni-picker" id="omni-picker" role="group" aria-label="OmniGibson task"></div>
+            <button type="button" id="fridge-trace-play" class="stage-replay" hidden>Run</button>
+          </div>
+          <div class="stage-strip" id="omni-stages" role="group" aria-label="OmniGibson stages"></div>
+          <div class="paired-stage omni-grid">
+            <div class="omni-evidence">
+              <div class="omni-visuals">
+                <figure class="omni-movie paired-video" id="omni-rgb-viewer">
+                  <div class="inspect-actions fridge-views" id="fridge-views" role="group" aria-label="RGB and segmentation overlays" hidden>
+                    <button type="button" data-view="rgb">RGB</button>
+                    <button type="button" data-view="crop">Object crop</button>
+                    <button type="button" data-view="candidates">SAM + prompt</button>
+                    <button type="button" data-view="masks">Part masks</button>
+                    <button type="button" data-view="hinge">Hinge axis</button>
+                  </div>
+                  <div class="omni-rgb-media">
+                    <img id="omni-rgb-frame" width="480" height="480" decoding="async" alt="" hidden>
+                    <video id="omni-execution-video" muted playsinline preload="none" aria-label="RGB synced with waypoint execution" hidden></video>
+                    <canvas width="480" height="480" id="fridge-part-frame" aria-hidden="true" hidden></canvas>
+                    <ol class="fridge-run-proposals" id="fridge-run-proposals" aria-label="SAM proposal comparison" hidden></ol>
+                  </div>
+                  <section id="fridge-candidates" class="fridge-candidates" aria-label="SAM candidates and VLM prompts" hidden>
+                    <label class="omni-target"><span id="fridge-candidate-label">SAM candidate</span> <select id="fridge-candidate-picker"></select></label>
+                    <div class="candidate-pair" id="fridge-candidate-pair" hidden>
+                      <div><span>RGB + red highlight</span><span>Binary mask</span></div>
+                      <img id="fridge-candidate-image" decoding="async" alt="">
+                    </div>
+                    <p class="candidate-note" id="fridge-candidate-note"></p>
+                    <ol class="candidate-prompts">
+                      <li><strong>Prompt 1 · Choose a mask</strong><p>Identify the red region in each pair and return the image index and geometry that can recover the hinge. The fridge example picks the door’s right edge because the handle is on the left.</p></li>
+                      <li><strong>Prompt 2 · Write the part program</strong><p>Use the chosen binary mask as input to <code>segment_object(mask)</code>. Extract the rightmost foreground pixel in each row.</p><button class="stage-replay" id="fridge-selected-hinge" type="button">Show hinge on RGB</button></li>
+                    </ol>
+                    <details class="candidate-source" id="fridge-candidate-source" hidden>
+                      <summary>Released Python · build pairs and query the VLM</summary>
+                      <pre id="fridge-candidate-code"></pre>
+                    </details>
+                  </section>
+                  <figcaption><span id="omni-frame-label">Original RGB</span><span id="omni-frame-time"></span></figcaption>
+                  <div class="fridge-part-info" id="fridge-parts" hidden>
+                    <div id="fridge-mask-legend" class="fridge-legend"></div>
+                    <p id="fridge-mask-detail" aria-live="polite"></p>
+                    <a id="fridge-mask-source">View source</a>
+                  </div>
+                </figure>
+              </div>
+              <section id="fridge-optimizer-view" class="fridge-optimizer-view" aria-label="3D path optimizer" hidden>
+                <div class="fridge-part-heading"><h4>3D path and execution</h4><span>Drag to orbit</span><button id="fridge-view-reset" class="stage-replay" type="button">Reset view</button></div>
+                <div id="fridge-path-viewport" class="fridge-path-viewport"><p id="fridge-3d-message"><span>3D view loads on Run</span><button id="fridge-load-3d" class="stage-replay" type="button">Load 3D now</button></p></div>
+                <div class="path-legend"><span class="legend-joint">Hinge</span><span class="legend-pen-axis" data-pen-legend hidden>Pen axis</span><span class="legend-opening-normal" data-pen-legend hidden>Cup-opening normal</span><span class="legend-trial">Candidate path</span><span class="legend-planned">Planned waypoints</span><span class="legend-resolved">Waypoints reached</span></div>
+                <div id="fridge-execution" class="fridge-execution" hidden>
+                  <span id="fridge-execution-step"></span>
+                  <progress id="fridge-execution-progress" aria-label="Path waypoints reached" max="1" value="0"></progress>
+                </div>
+                <div id="fridge-path-review" class="path-review" hidden>
+                  <label class="omni-adjust"><span>Review this run</span><input id="fridge-path-trial" type="range" min="0" max="0" value="0"><output id="fridge-path-iteration"></output></label>
+                  <button id="fridge-path-solved" class="stage-replay" type="button">Show solved path</button>
+                </div>
+              </section>
+              <p id="fridge-path-note" class="source-label" hidden>Live solve on example cabinet geometry. The 3D execution follows this run’s waypoints at illustrative speeds. <a href="https://github.com/fetchrobotics/fetch_ros/tree/d22b98f6c21577895f4d2e3a8bd54e329083732b/fetch_description">Fetch Robotics’ gripper meshes</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>).</p>
+              <section class="fridge-constraints" id="fridge-constraints" aria-label="Geometric constraints" hidden></section>
+            </div>
+            <div class="omni-description">
+              <span class="inspection-kicker" id="omni-stage-time"></span>
+              <h3 id="omni-task"></h3>
+              <p id="omni-instruction"></p>
+              <div class="relation-card">
+                <div id="omni-parts" class="part-chips"></div>
+                <p id="omni-relation"></p>
+              </div>
+              <section class="fridge-trace" id="fridge-trace" aria-labelledby="fridge-trace-title" hidden>
+                <div class="fridge-part-heading"><h4 id="fridge-trace-title">Stage analysis</h4></div>
+                <label class="omni-target" for="fridge-target-angle">Example door target <select id="fridge-target-angle"><option value="45">45°</option><option value="55">55°</option><option value="60" selected>60°</option><option value="65">65°</option><option value="70">70°</option></select></label>
+                <ol id="fridge-trace-steps" aria-label="Analysis progress"></ol>
+                <output id="fridge-trace-status" class="console-result" aria-live="polite">Run the stage to follow each Python operation and its geometry.</output>
+                <div id="fridge-trace-output" hidden>
+                  <div class="code-head"><span id="fridge-trace-source">Python</span><a id="fridge-trace-link">View source</a></div>
+                  <div class="trace-block-heading"><strong id="fridge-trace-block"></strong><span id="fridge-trace-range"></span></div>
+                  <pre id="fridge-trace-code" aria-label="Python trace with active code block"></pre>
+                </div>
+              </section>
+              <details class="example-code omni-stage-source" id="omni-stage-source">
+                <summary>Stage source code</summary>
+                <div class="code-head"><label class="visually-hidden" for="omni-source-select">Code for this stage</label><select id="omni-source-select"></select><a id="omni-source-link">View source</a></div>
+                <p class="source-label" id="omni-source-kind"></p>
+                <pre><code id="omni-code"></code></pre>
+              </details>
+            </div>
+          </div>
+          <p id="omni-record-note" class="provenance">Stage boundaries follow the published RGB footage. The release includes the shared runner, geometry parser and prompt examples. It references separate per-task scene files and generated constraint caches for these four tasks.</p>
+          <div class="resource-links"><a href="https://arxiv.org/html/2501.09783v1">Paper protocol</a><a id="workbench-runner" href="https://github.com/CUHKWilliam/GeoManip-release/tree/release/geomanip-demo/omnigibson_experiment">Released runner</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section layout method" id="method" aria-labelledby="method-title">
+      <div class="section-heading">
+        <p class="eyebrow">Method &amp; Architecture</p>
+        <h2 id="method-title">Language becomes geometry.</h2>
+        <p>GeoManip decomposes an instruction into stages, grounds object parts in 3D via a VLM-guided geometry parser, and optimizes trajectories directly against geometric constraint costs.</p>
+      </div>
+
+      <div class="method-overview-grid">
+        <figure class="method-figure-wide">
+          <img src="assets/paper/teaser.webp" loading="lazy" decoding="async" alt="GeoManip framework overview diagram">
+          <figcaption><strong>Framework Overview.</strong> Language instructions are decomposed into stages, grounded in 3D geometry, translated into differentiable costs, and solved into executable gripper trajectories.</figcaption>
+        </figure>
+
+        <div class="method-steps-stack">
+          <article class="method-card">
+            <div class="method-card-top">
+              <span class="method-step" aria-hidden="true">01</span>
+              <h3>Specify constraints</h3>
+            </div>
+            <p>A vision-language model breaks the instruction into stages and formulates spatial relations between robot and object parts.</p>
+          </article>
+          <article class="method-card">
+            <div class="method-card-top">
+              <span class="method-step" aria-hidden="true">02</span>
+              <h3>Ground the parts</h3>
+            </div>
+            <p>GroundingDINO + SAM propose masks; the geometry parser selects and refines fine-grained parts, then lifts them to 3D with depth.</p>
+          </article>
+          <article class="method-card">
+            <div class="method-card-top">
+              <span class="method-step" aria-hidden="true">03</span>
+              <h3>Solve and execute</h3>
+            </div>
+            <p>Subgoal and path solvers optimize 6-DoF gripper poses and smooth trajectories to minimize geometric constraint costs.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="parser-figures">
+        <div class="parser-figures-head">
+          <h3>Geometry Parser</h3>
+          <p>Part-level grounding combines VLM mask selection with synthesized Python refinement programs to isolate edges, tips, axes, and contact surfaces.</p>
+        </div>
+        <div class="parser-figure-grid">
+          <figure class="method-figure-card">
+            <img src="assets/paper/parser_1.webp" loading="lazy" decoding="async" alt="Geometry parser VLM mask selection">
+            <figcaption><strong>Part Identification.</strong> Comparing SAM proposals against language descriptions to select the best coarse mask.</figcaption>
+          </figure>
+          <figure class="method-figure-card">
+            <img src="assets/paper/parser_2.webp" loading="lazy" decoding="async" alt="Geometry parser refinement and 3D part extraction">
+            <figcaption><strong>Programmatic Refinement.</strong> Synthesizing mask operations to extract fine geometric primitives such as hinges, rims, and tips.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section layout" id="paper" aria-labelledby="paper-title">
+      <div class="paper">
+        <div class="paper-copy">
+          <p class="eyebrow">Research paper</p>
+          <h2 id="paper-title">GeoManip</h2>
+          <p class="paper-full-title">Geometric Constraints as General Interfaces for Robot Manipulation</p>
+          <p class="paper-authors">Weiliang Tang, Jia-Hui Pan, Yun-Hui Liu, Masayoshi Tomizuka, Li Erran Li, Chi-Wing Fu, Mingyu Ding</p>
+        </div>
+        <div class="paper-links">
+          <a class="button primary" href="https://arxiv.org/abs/2501.09783">Read on arXiv</a>
+          <a class="button secondary" href="https://geoconstraintmanip.github.io/">Original project</a>
+          <a class="button secondary" href="https://github.com/CUHKWilliam/GeoManip-release/tree/release/geomanip-demo">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="layout footer-inner">
+      <a class="footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>GeoManip</a>
+      <span>Interactive simulation demo studio · OmniGibson &amp; Meta-World</span>
     </div>
-
-    <div class="container ">
-        <video controls width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-            <source src="video/publication_video_compress.mp4" type="video/mp4">
-        </video>
-        <p><br /></p>
-
-        <div class="section " id="framework">
-            <h2>Framework Overview</h2>
-            <hr>
-            <div class="row">
-                <img src="img/teaser_my.png" width="100% ">
-            </div> 
-            <p>Given language instruction, our framework:<br /></p>
-            <ul>
-                <li>(1). Task decomposition and flow control generation.</li>
-                <li>(2). Geometric constraints generation for each stage.</li>
-                <li>(3). Parse geometry.</li>
-                <li>(4). Translate geometric constraints into cost functions</li>
-                <li>(5). Solve for the trajectory with optimization to minimize the overall costs</li>
-                <li>(6). The robot executes according to predicted gripper's poses and trajectory.</li>
-            </ul>
-            <p><br /></p>
-        </div>
-        <div class="section " id="framework">
-            <h2>Geometry Parser</h2>
-            <hr>
-            <div class="row">
-                <img src="img/geometric_part_identification.png" width="49% ">
-                <img src="img/geometric_part_identification2.png" width="49% ">
-            </div>
-            <p>Given language description of the geometric part, the module:<br /></p>
-            <ul>
-                <li>(1). Use GroundingDINO to locate object.</li>
-                <li>(2). Apply Segment Anything Model to generate all part-level masks.</li>
-                <li>(3). Ask VLM model to select the mask corresponding to the object part.</li>
-                <li>(4). Ask VLM model to generate post-processing function to process the object part mask.</li>
-            </ul>
-            <p><br /></p>
-        </div>
-
-        <div class="section">
-            <a id="realresults"></a>
-            <div class="text-center">
-                <h2>MetaWorld Environment</h2>
-            </div>
-            <hr>
-            <p><br /></p>
-            <div class="row imgrow">
-                <div class="col justify-content-center text-center ">
-                    <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                        <source src="video/put_basketball_into_hoop.mp4" type="video/mp4 ">
-                    </video>
-                    <div class="overlay ">
-                        <div class="text "><b>Task: </b>Put the basketball onto the red hoop</div>
-                    </div>
-                </div>
-                <div class="col justify-content-center text-center ">
-                    <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                        <source src="video/press_handle.mp4" type="video/mp4 ">
-                    </video>
-                    <div class="overlay ">
-                        <div class="text "><b>Task: </b>Press the handle</div>
-                    </div>
-                </div>
-                <div class="col justify-content-center text-center ">
-                    <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                        <source src="video/press_button_topdown.mp4" type="video/mp4 ">
-                    </video>
-                    <div class="overlay ">
-                        <div class="text "><b>Task: </b>Press the button</div>
-                    </div>
-                </div>
-                <div class="col justify-content-center text-center ">
-                    <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                        <source src="video/press_button_from_side.mp4 " type="video/mp4 ">
-                    </video>
-                    <div class="overlay ">
-                        <div class="text "><b>Task: </b>Press the button from the side</div>
-                    </div>
-                </div>
-            </div>
-            <div class="row imgrow">
-                <div class="col justify-content-center text-center ">
-                    <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                        <source src="video/bin-picking.mp4" type="video/mp4 ">
-                    </video>
-                    <div class="overlay ">
-                        <div class="text "><b>Task: </b>Place the white cube into the blue bin</div>
-                    </div>
-                </div>
-                <div class="col justify-content-center text-center ">
-                    <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                        <source src="video/shelf-place.mp4" type="video/mp4 ">
-                    </video>
-                    <div class="overlay ">
-                        <div class="text "><b>Task: </b>Place the cube onto the shelf.</div>
-                    </div>
-                </div>
-                <div class="col justify-content-center text-center ">
-                    <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                        <source src="video/assembly.mp4" type="video/mp4 ">
-                    </video>
-                    <div class="overlay ">
-                        <div class="text "><b>Task: </b>Grasp handle and place ring into stick.</div>
-                    </div>
-                </div>
-            </div>
-            <br>
-            <br>
-            <div class="section ">
-                <a id="realresults"></a>
-                <div class="text-center">
-                    <h2>OmniGibson Environment</h2>
-                </div>
-                <hr>
-                <p><br /></p>
-                <div class="row imgrow">
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/put_pen_into_black_cup2.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay ">
-                            <div class="text "><b>Task: </b>Put pen into pen-holder</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/cut_carrot.mp4 " type="video/mp4 ">
-                        </video>
-                        <div class="overlay ">
-                            <div class="text "><b>Task: </b>Cut carrot with the knife</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/open_fridge.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay ">
-                            <div class="text "><b>Task: </b>Open the fridge</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/open_fridge_a_little.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay ">
-                            <div class="text "><b>Task: </b>Open the fridge a little bit</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/type_hi.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay ">
-                            <div class="text "><b>Task: </b>Type "Hi"</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <br>
-            <br>
-            <div class="section">
-                <a id="realresults"></a>
-                <div class="text-center">
-                    <h2>RealWorld Deployment</h2>
-                </div>
-                <hr>
-                <p>We deploy our method on FANUC Mate 200iD robot, with a RealSense D435 camera. <br /></p>
-                <div class="row imgrow">
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/pour_water_from_cup_to_pan.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay">
-                            <div class="text "><b>Task: </b>Pour water from cup to pan</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/pour_water_to_pan_put_to_wooden_tray.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay ">
-                            <div class="text "><b>Task: </b>Pour water from cup to pan, and put it to wooden tray</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/add_macaroni_to_pan.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay ">
-                            <div class="text "><b>Task: </b>Pour macaroni to pan</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/press_start.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay ">
-                            <div class="text "><b>Task: </b>Press start button on the induction cooktop</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/put_banana_to_wooden_tray.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay ">
-                            <div class="text "><b>Task: </b>Put banana into the wooden tray</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row imgrow">
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/stir_bowl_with_spoon.mp4 " type="video/mp4 ">
-                        </video>
-                        <div class="overlay">
-                            <div class="text "><b>Task: </b>Stir bowl with spoon</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/turn_nut.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay">
-                            <div class="text "><b>Task: </b>Turn nut</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/open_microwave.mp4 " type="video/mp4 ">
-                        </video>
-                        <div class="overlay">
-                            <div class="text "><b>Task: </b>Open microwave</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/close_microwave.mp4" type="video/mp4 ">
-                        </video>
-                        <div class="overlay">
-                            <div class="text "><b>Task: </b>Close microwave</div>
-                        </div>
-                    </div>
-                    <div class="col justify-content-center text-center ">
-                        <video width="100% " playsinline=" " autoplay=" " loop=" " preload=" " muted=" ">
-                            <source src="video/put_pan_onto_induction_cooktop.mp4"video/mp4 ">
-                        </video>
-                        <div class="overlay">
-                            <div class="text "><b>Task: </b>Put pan onto induction cooktop</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        <div class="section">
-            <a id="bib"></a>
-            <h2>BibTex</h2>
-            <!-- gray background -->
-            <pre style="background-color: #eeeeee; padding: 10px; border-radius: 5px; ">
-                <code>
-@article{Tang2025GeoConst,
-title={{Geometric Constraint as General Interface for Robot Manipulation}},
-author={Weiliang Tang , Jia-Hui Pan,Yun-Hui Liu, Masayoshi Tomizuka, and Li Erran Li, Chi-Wing Fu*, Mingyu Ding},
-journal={arXiv preprint arXiv:2501.09783},
-year={2025},
-}
-                </code>
-            </pre>
-            <p><br /></p>
-        </div>
-    </div>
-
-    <!-- Javascript -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js " integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj " crossorigin="anonymous "></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js " integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo " crossorigin="anonymous "></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js " integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI " crossorigin="anonymous "></script>
-    <script type="text/javascript" src="https://code.jquery.com/jquery-1.11.0.min.js"></script>
-    <script type="text/javascript" src="https://code.jquery.com/jquery-migrate-1.2.1.min.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
-    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
-    <script type="text/javascript">
-        $('.carousel1').slick({
-            slidesToShow: 1,
-            infinite: true,
-            dots: true,
-        });
-
-        $('.carousel3').slick({
-            slidesToShow: 3,
-            slidesToScroll: 3,
-            infinite: true,
-            dots: true,
-        });
-
-        $('.carousel4').slick({
-            slidesToShow: 4,
-            slidesToScroll: 4,
-            infinite: true,
-            dots: true,
-        });
-
-        $('.carousel5').slick({
-            slidesToShow: 5,
-            slidesToScroll: 5,
-            infinite: true,
-            dots: true,
-        });
-    </script>
+  </footer>
 </body>
-
 </html>
