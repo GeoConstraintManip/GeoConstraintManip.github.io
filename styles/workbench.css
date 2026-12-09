@@ -85,6 +85,9 @@
 }
 
 /* Primary Run / Stop Button */
+.omni-run-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.stage-strip button[data-complete] span::after { content: " ✓"; color: var(--accent); }
+
 #fridge-trace-play {
   min-width: 96px;
   padding: 9px 20px;
@@ -983,7 +986,7 @@
   #simulation-workbench { padding: 12px; border-radius: var(--radius-lg); }
   .omni-picker { width: 100%; }
   .omni-picker button { flex: 1 1 auto; text-align: center; padding: 7px 10px; font-size: .82rem; }
-  .omni-task-controls #fridge-trace-play { flex-basis: 100%; }
+  .omni-task-controls .omni-run-actions { flex-basis: 100%; }
   #omni-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fridge-views { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #fridge-trace-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
