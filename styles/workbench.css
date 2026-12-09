@@ -166,8 +166,6 @@
   gap: 14px;
 }
 
-.omni-grid[data-live-geometry] .fridge-optimizer-view { order: -1; }
-
 .fridge-geometry-state {
   display: block;
   margin: 0 12px 6px;
