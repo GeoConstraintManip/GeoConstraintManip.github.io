@@ -327,7 +327,7 @@
   background: #070a10;
   transition: border-color .12s;
 }
-.paired-stage .omni-evidence .fridge-run-proposals img {
+.paired-stage :is(.omni-evidence, .workbench-sensor-preview) .fridge-run-proposals img {
   width: 100%;
   height: 100%;
   max-height: none;
@@ -1032,3 +1032,13 @@
   #fridge-trace-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fridge-trace .code-head { align-items: start; }
 }
+
+.workbench-sensor-preview { margin: 0; padding: 8px 12px 12px; }
+.workbench-sensor-preview figcaption { margin-bottom: 6px; color: inherit; font-size: .8rem; }
+.workbench-sensor-media {
+  position: relative;
+  width: min(100%, 260px);
+  aspect-ratio: 1;
+  background: #091219;
+}
+#workbench-sensor-frame { display: block; width: 100%; height: 100%; object-fit: contain; }
