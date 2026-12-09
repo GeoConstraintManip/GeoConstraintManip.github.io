@@ -988,6 +988,16 @@
   overflow-wrap: anywhere;
   tab-size: 4;
 }
+.stage-costs {
+  margin-top: 12px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.stage-costs h4 { margin: 0; font-size: .86rem; font-weight: 600; }
+.stage-costs pre { max-height: min(24rem, 52vh); }
+
 .omni-stage-source pre.fridge-stage-code {
   max-height: min(26rem, 56vh);
 }
