@@ -1,8 +1,8 @@
 import { fridgeConstraints, metaTasks, omniTasks, releaseRepository, repository } from "./task-catalog.js?v=8";
 import { bindStageCode, showPython } from "../views/code-view.js";
 import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=8";
-import { configureRun, prepareSolver } from "./run-controller.js?v=14";
-import { loadWorkbench, prepareWorkbench } from "./task-data.js?v=5";
+import { configureRun, load3D, prepareSolver } from "./run-controller.js?v=15";
+import { loadWorkbench, prepareWorkbench } from "./task-data.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const selector = $("omni-source-select");
@@ -110,12 +110,23 @@ function showPhase(index, resetRgb = false) {
   configureRun(phases, index, sources, repository, presentPhase, frameSources?.fridgeOpening, workbench);
 }
 
+function setWorkbenchStatus(message = "", pending = false) {
+  const workbenchPanel = $("simulation-workbench");
+  const content = $("workbench-content");
+  const status = $("workbench-loading");
+  workbenchPanel.toggleAttribute("data-loading", pending);
+  content.inert = pending;
+  content.setAttribute("aria-busy", String(pending));
+  status.textContent = message;
+  status.hidden = !message;
+}
+
 async function selectTask(task) {
   const request = ++selection;
+  setWorkbenchStatus("Loading…", true);
   configureRun([], -1, sources, repository, presentPhase);
   active = task;
   for (const button of $("omni-picker").children) button.setAttribute("aria-pressed", button.dataset.id === task.id);
-  const loading = $("workbench-loading");
   const panel = $("simulation-workbench").querySelector(".omni-grid");
   const strip = $("omni-stages");
   try {
@@ -124,9 +135,6 @@ async function selectTask(task) {
       const intervals = [[.40, 1.10], [1.10, 2.75], [2.75, 4.05], null];
       phases = task.phases.map((phase, index) => ({ ...phase, interval: intervals[index] }));
     } else {
-      panel.hidden = strip.hidden = true;
-      loading.textContent = "Loading task geometry and source…";
-      loading.hidden = false;
       const data = await loadWorkbench(task, platform);
       if (request !== selection) return;
       workbench = prepareWorkbench(task, data, repository, sources);
@@ -138,9 +146,10 @@ async function selectTask(task) {
     const provenance = platform === "meta" ? "Registered MuJoCo geometry and published programs" :
       "Reconstructed geometry and released GeoManip planner";
     const fanuc = workbench?.platform === "fanuc";
-    $("fridge-path-note").firstChild.textContent = fanuc ? "Planned TCP path in GeoManip solver coordinates." : provenance + ". ";
+    $("fridge-path-note").firstChild.textContent = fanuc ?
+      "FANUC scene follows the saved joint targets. Synchronized RGB shows the original PhysX water simulation. " : provenance + ". ";
     $("workbench-fetch-credit").hidden = fanuc;
-    $("fridge-optimizer-view").querySelector("h4").textContent = fanuc ? "Live GeoManip TCP path" : "Live 3D execution";
+    $("workbench-fanuc-credit").hidden = !fanuc;
     const runner = $("workbench-runner");
     runner.href = fanuc ? "assets/workbench/fanuc-pour/task.json" :
       `${releaseRepository}${platform === "meta" ? "metaworld_experiment" : "omnigibson_experiment"}`;
@@ -150,13 +159,18 @@ async function selectTask(task) {
     }
     $("fridge-optimizer-view").querySelector(".legend-joint").hidden = task.id !== "fridge";
     panel.hidden = strip.hidden = false;
-    loading.hidden = true;
     buildStageStrip();
     showPhase(0, true);
+    const firstFrame = $("omni-rgb-frame");
+    const firstScene = fanuc ? load3D().then(() => new Promise(requestAnimationFrame)) : undefined;
+    await Promise.all([firstFrame.decode(), firstScene]);
+    if (request === selection) setWorkbenchStatus();
   } catch (error) {
     if (request !== selection) return;
-    loading.textContent = error.message;
-    loading.hidden = false;
+    configureRun([], -1, sources, repository, presentPhase);
+    panel.hidden = strip.hidden = true;
+    $("omni-rgb-frame").removeAttribute("src");
+    setWorkbenchStatus(`Could not load ${task.title}. Select the task to retry.`);
   }
 }
 
@@ -192,13 +206,6 @@ function mountPlatform() {
   selectPlatform(location.hash === "#studio" ? "meta" : "omni", false);
 }
 
-for (const tab of document.querySelectorAll(".platform-tabs [data-platform]")) {
-  tab.addEventListener("click", () => {
-    selectPlatform(tab.dataset.platform, true);
-    prepareSolver(platform);
-  });
-}
-
 async function readAsset(url) {
   const response = await fetch(url, { cache: "no-cache" });
   if (!response.ok) throw new Error(`Could not load ${url}.`);
@@ -213,6 +220,12 @@ try {
   if (!sources.parser || !Array.isArray(frameSources.fridge)) throw new Error("Incomplete demo manifest.");
   setSegmentationSource(sources.parser);
   mountPlatform();
+  for (const tab of document.querySelectorAll(".platform-tabs [data-platform]")) {
+    tab.addEventListener("click", () => {
+      selectPlatform(tab.dataset.platform, true);
+      prepareSolver(platform);
+    });
+  }
   const prepareStudio = () => {
     if (["#studio", "#omnigibson"].includes(location.hash)) {
       mountPlatform();
@@ -223,7 +236,5 @@ try {
   window.addEventListener("hashchange", prepareStudio);
 } catch (error) {
   $("simulation-workbench").querySelector(".omni-grid").hidden = true;
-  const loading = $("workbench-loading");
-  loading.textContent = `The workbench could not initialize. ${error.message} Reload to retry.`;
-  loading.hidden = false;
+  setWorkbenchStatus(`The workbench could not initialize. ${error.message} Reload to retry.`);
 }
