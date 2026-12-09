@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8fafc">
-  <meta name="description" content="Explore GeoManip, Geometric Constraints as General Interfaces for Robot Manipulation. Run the OmniGibson and Meta-World demos, inspect the constraint code, and read the paper.">
+  <meta name="description" content="Explore GeoManip, Geometric Constraints as General Interfaces for Robot Manipulation. Run the OmniGibson and FANUC demos, inspect the constraint code, and read the paper.">
   <link rel="canonical" href="https://geoconstraintmanip.github.io/">
   <title>GeoManip · Geometric Constraints for Robot Manipulation</title>
   <link rel="icon" type="image/png" href="assets/mark.png">
   <link rel="stylesheet" href="styles/site.css">
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
-  <script type="module" src="app/main.js?v=16"></script>
+  <script type="module" src="app/main.js?v=17"></script>
   <link rel="stylesheet" href="styles/workbench.css?v=8">
 </head>
 <body>
@@ -63,22 +63,10 @@
 
     <section class="section layout" id="studio" aria-labelledby="studio-title">
       <span id="omnigibson" class="anchor-target" aria-hidden="true"></span>
-      <div class="studio-header-row">
-        <div class="section-heading">
-          <p class="eyebrow" id="studio-eyebrow">Interactive Studio · OmniGibson, Meta-World &amp; Isaac Sim</p>
-          <h2 id="studio-title">Manipulation Studio</h2>
-          <p id="studio-subtitle">Switch between OmniGibson and Meta-World (MuJoCo) tasks. Run all stages to solve the GeoManip paths and play the matching footage. The FANUC demo includes the recorded Isaac Sim pour.</p>
-        </div>
-        <div class="platform-tabs" role="tablist" aria-label="Simulator suite">
-          <button type="button" id="tab-omni" role="tab" data-platform="omni" aria-selected="true">
-            <strong>OmniGibson</strong>
-            <span>3 tasks · 1 FANUC replay</span>
-          </button>
-          <button type="button" id="tab-meta" role="tab" data-platform="meta" aria-selected="false">
-            <strong>Meta-World</strong>
-            <span>4 tasks · MuJoCo RGB-D</span>
-          </button>
-        </div>
+      <div class="section-heading">
+        <p class="eyebrow" id="studio-eyebrow">OmniGibson &amp; Isaac Sim</p>
+        <h2 id="studio-title">Manipulation Studio</h2>
+        <p id="studio-subtitle">Choose a task and run all stages to solve its GeoManip paths and play the matching footage.</p>
       </div>
 
       <div id="omni-host">
@@ -86,9 +74,9 @@
           <p id="workbench-loading" role="status">Loading…</p>
           <div id="workbench-content" aria-busy="true" inert>
           <div class="omni-task-controls">
-            <div class="omni-picker" id="omni-picker" role="group" aria-label="OmniGibson task"></div>
+            <div class="omni-picker" id="omni-picker" role="group" aria-label="OmniGibson and FANUC tasks"></div>
           </div>
-          <div class="stage-strip" id="omni-stages" role="group" aria-label="OmniGibson stages"></div>
+          <div class="stage-strip" id="omni-stages" role="group" aria-label="OmniGibson and FANUC stages"></div>
           <div class="omni-run-bar" id="omni-run-bar" hidden>
             <div class="omni-run-actions">
               <button type="button" id="fridge-trace-play" class="stage-replay" hidden>Run all stages</button>
@@ -272,7 +260,7 @@
   <footer class="site-footer">
     <div class="layout footer-inner">
       <a class="footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>GeoManip</a>
-      <span>Interactive simulation demo studio · OmniGibson &amp; Meta-World</span>
+      <span>Interactive simulation demo studio · OmniGibson &amp; Isaac Sim</span>
     </div>
   </footer>
 </body>

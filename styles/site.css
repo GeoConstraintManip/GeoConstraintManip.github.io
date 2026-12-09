@@ -314,49 +314,6 @@ h2 {
   font-size: .96rem;
 }
 
-/* Unified Studio Header + Platform Switcher Tabs */
-.studio-header-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: end;
-  gap: 16px 24px;
-  margin-bottom: 20px;
-}
-.studio-header-row .section-heading { margin-bottom: 0; }
-.platform-tabs {
-  display: inline-grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  padding: 5px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-.platform-tabs button {
-  display: grid;
-  gap: 2px;
-  text-align: left;
-  padding: 9px 16px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-secondary);
-}
-.platform-tabs button:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, .65);
-}
-.platform-tabs button[aria-selected="true"] {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: var(--shadow-xs);
-  color: var(--accent-ink);
-}
-.platform-tabs button strong { font-size: .92rem; font-weight: 700; line-height: 1.2; }
-.platform-tabs button span { font: 500 .72rem/1.2 var(--mono); color: var(--muted); }
-.platform-tabs button[aria-selected="true"] span { color: var(--accent); }
-
 /* Provenance */
 .provenance {
   max-width: 64rem;
@@ -558,7 +515,6 @@ h2 {
   .site-header nav { gap: 2px; font-size: .8rem; }
   .site-header nav a { padding: 5px 7px; }
   .header-code { display: none; }
-  .platform-tabs { width: 100%; }
   .section { padding-block: 36px; }
   .paper { flex-direction: column; align-items: start; padding: 22px; }
 }
