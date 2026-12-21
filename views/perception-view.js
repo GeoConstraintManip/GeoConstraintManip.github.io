@@ -224,6 +224,8 @@ export async function showExecutedBoundary(frame, signal, keepVideo = false) {
 }
 
 export function focusFridgeParts(part, layer = part === "hinge" ? "hinge" : "masks") {
+  // A solver trace must never rewind a running recording to its segmentation frame.
+  if (viewer.hasAttribute("data-running") && executionTime !== undefined) return;
   if (!stageKey || (view === layer && focus === part)) return;
   view = layer;
   focus = part;
@@ -320,9 +322,19 @@ export async function revealFridgeMask(part, signal, animate) {
   ++revision;
   view = part === "hinge" ? "hinge" : "masks";
   focus = part;
-  showOverlayMode();
-  showReference(closed.source, closed.time, "Closed-door RGB");
-  await rgb.decode();
+  // Use the same separate sensor view as the other tasks when the camera
+  // reference predates the execution frame. Keep the paused video in place.
+  const paused = executionTime !== undefined && !executionVideo.hidden;
+  showOverlayMode(paused);
+  if (paused) {
+    openSensorPreview(closed.source);
+    $("workbench-sensor-label").textContent =
+      `Segmentation reference · ${closed.time.toFixed(2)} s · ${part === "hinge" ? "Hinge edge" : "Door panel"}`;
+    await sensorFrame.decode();
+  } else {
+    showReference(closed.source, closed.time, "Closed-door RGB");
+    await rgb.decode();
+  }
   signal.throwIfAborted();
 
   const layersByPart = {
@@ -332,7 +344,7 @@ export async function revealFridgeMask(part, signal, animate) {
   };
   const [label, color, explanation] = layersByPart[part];
   showLegend([[label, color]]);
-  showDescription("RGB + " + label,
+  if (!paused) showDescription("RGB + " + label,
     part === "hinge" ? explanation : `${explanation} Masks from the recorded SAM rerun.`,
     part === "hinge" ? "Fridge hinge prompt" : "Released mask selection",
     part === "hinge" ? "segm_prompts/prompt0/prompt.txt" : "geometry_parser.py#L124-L210");
@@ -415,6 +427,13 @@ function showMaskDescription(label) {
   }
 }
 
+function openSensorPreview(asset) {
+  const src = `assets/${asset}`;
+  if (sensorFrame.getAttribute("src") !== src) sensorFrame.src = src;
+  sensorFrame.parentElement.append(canvas, proposals);
+  sensorPreview.hidden = false;
+}
+
 function closeWorkbenchSensor() {
   if (sensorPreview.hidden) return false;
   sensorPreview.hidden = canvas.hidden = proposals.hidden = true;
@@ -427,9 +446,7 @@ export function showWorkbenchSensor() {
   view = "rgb";
   showOverlayMode();
   if (Number.isFinite(workbenchVision.time) && workbenchVision.time !== reference?.time) {
-    sensorFrame.src = `assets/${workbenchVision.asset}`;
-    sensorFrame.parentElement.append(canvas, proposals);
-    sensorPreview.hidden = false;
+    openSensorPreview(workbenchVision.asset);
     showMaskDescription("Recorded RGB");
     return;
   }

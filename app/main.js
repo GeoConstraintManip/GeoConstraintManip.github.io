@@ -1,7 +1,7 @@
 import { fridgeConstraints, omniTasks, releaseRepository, repository } from "./task-catalog.js?v=9";
 import { bindStageCode, showPython } from "../views/code-view.js";
-import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=8";
-import { configureRun, load3D, prepareSolver } from "./run-controller.js?v=17";
+import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=9";
+import { configureRun, load3D, prepareSolver } from "./run-controller.js?v=18";
 import { loadWorkbench, prepareWorkbench } from "./task-data.js?v=8";
 
 const $ = (id) => document.getElementById(id);
@@ -155,7 +155,7 @@ async function selectTask(task) {
   try {
     if (task.id === "fridge") {
       workbench = undefined;
-      const intervals = [[.40, 1.10], [1.10, 2.75], [2.75, 4.05], null];
+      const intervals = [[.40, 1.50], [1.50, 2.50], [2.50, 4.60], null];
       phases = task.phases.map((phase, index) => ({ ...phase, interval: intervals[index] }));
     } else {
       const data = await loadWorkbench(task, "omni");
