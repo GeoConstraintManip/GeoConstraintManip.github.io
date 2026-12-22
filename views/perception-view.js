@@ -271,6 +271,32 @@ export async function compareFridgeProposals(part, signal, animate, compare) {
   return rankProposals(records, target, part === "door" ? data.selected : data.selectedHandle, signal, animate, compare);
 }
 
+export function guidedStep(signal, phase, title, feedback, body, action) {
+  signal.throwIfAborted();
+  const dialog = $("sam-step");
+  $("sam-phase").textContent = phase;
+  $("sam-title").textContent = title;
+  $("sam-feedback").textContent = feedback;
+  $("sam-body").replaceChildren(body);
+  $("sam-next").textContent = action;
+  dialog.showModal();
+  return new Promise((resolve, reject) => {
+    const finish = () => {
+      signal.removeEventListener("abort", abort);
+      dialog.oncancel = $("sam-stop").onclick = $("sam-next").onclick = null;
+      dialog.close();
+      body.remove();
+    };
+    const abort = () => { finish(); reject(signal.reason); };
+    signal.addEventListener("abort", abort, { once: true });
+    dialog.oncancel = $("sam-stop").onclick = event => {
+      event.preventDefault();
+      $("fridge-trace-play").click();
+    };
+    $("sam-next").onclick = () => { finish(); resolve(); };
+  });
+}
+
 export async function rankProposals(records, target, expected, signal, animate, compare) {
   const tiles = records.map(({ id: index, thumbnail, image: path }) => {
     const tile = document.createElement("li");
@@ -294,6 +320,34 @@ export async function rankProposals(records, target, expected, signal, animate, 
   await animate(200, signal, () => {});
   compare();
 
+  const guided = $("omni-run-bar").hasAttribute("data-guided");
+  if (guided) {
+    const gallery = proposals.cloneNode(true);
+    gallery.removeAttribute("id");
+    for (const [i, tile] of Array.from(gallery.children).entries()) {
+      const item = records[i];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-label", `Inspect mask #${item.id}`);
+      button.onclick = () => {
+        const match = item.id === expected;
+        for (const cell of gallery.children) {
+          cell.removeAttribute("data-checking");
+          cell.removeAttribute("data-winner");
+        }
+        tile.toggleAttribute(match ? "data-winner" : "data-checking", true);
+        const overlap = (100 * item.score).toFixed(1);
+        tile.querySelector("span").textContent = `#${item.id} · ${overlap}%`;
+        $("sam-feedback").textContent = `#${item.id} · ${overlap}% IoU with the annotated part. ` +
+          (match ? "Matches the demo. Confirm to reveal the part." : "Try another mask or use the demo selection.");
+        $("sam-next").textContent = match ? `Confirm #${item.id}` : "Use demo selection";
+      };
+      tile.append(button);
+    }
+    await guidedStep(signal, "Recorded SAM proposals · RGB overlay / binary mask",
+      `Select the ${target}`, "Inspect a mask to compare it with the annotated part.", gallery, "Use demo selection");
+    signal.throwIfAborted();
+  }
   let scanned = 0;
   let best;
   function inspect(index) {
@@ -306,7 +360,7 @@ export async function rankProposals(records, target, expected, signal, animate, 
       tiles.forEach(({ tile }, i) => tile.toggleAttribute("data-winner", i === index));
     }
   }
-  const interval = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 120;
+  const interval = guided || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 120;
   await animate(interval * tiles.length, signal, (elapsed) => {
     const count = interval ? Math.min(tiles.length, 1 + Math.floor(elapsed / interval)) : tiles.length;
     while (scanned < count) inspect(scanned++);

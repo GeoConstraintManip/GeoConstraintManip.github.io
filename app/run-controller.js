@@ -1,8 +1,8 @@
 import { createPythonClient } from "../compute/python-client.js?v=7";
 import { bindStageCode, showPython } from "../views/code-view.js";
-import { compareFridgeProposals, drawHingeResult, focusFridgeParts, followExecutionVideo, graspCostInput,
+import { guidedStep, compareFridgeProposals, drawHingeResult, focusFridgeParts, followExecutionVideo, graspCostInput,
   hingeSegmentationInput, preloadExecutionVideo, rankProposals, revealFridgeMask, revealWorkbenchMask,
-  restoreExecutionRGB, setPlaybackActive, showExecutedBoundary, showFridgeExecutionFrame, showWorkbenchSensor } from "../views/perception-view.js?v=10";
+  restoreExecutionRGB, setPlaybackActive, showExecutedBoundary, showFridgeExecutionFrame, showWorkbenchSensor } from "../views/perception-view.js?v=11";
 
 const $ = (id) => document.getElementById(id);
 const evaluate = createPythonClient();
@@ -11,6 +11,7 @@ const runReadout = $("omni-run-readout");
 const runStage = $("omni-run-stage");
 const runActivity = $("omni-run-activity");
 const runElapsed = $("omni-run-elapsed");
+const guide = $("sam-guide");
 const runButton = $("fridge-trace-play");
 const stageStrip = $("omni-stages");
 const output = $("fridge-trace-output");
@@ -183,6 +184,7 @@ function setStage(phase, startWorld = startPose()) {
   $("fridge-trace").hidden = !stage;
   runBar.hidden = !stage;
   runButton.hidden = !stage;
+  guide.hidden = !stage || !sources || workbench?.platform === "fanuc" || !!activeRun;
   runButton.disabled = !sources;
   optimizer.hidden = !stage;
   for (const item of optimizer.querySelectorAll("[data-pen-legend]")) {
@@ -217,6 +219,8 @@ function finishRun(run) {
   activeRun = undefined;
   clearInterval(elapsedTimer);
   runBar.removeAttribute("data-running");
+  runBar.removeAttribute("data-guided");
+  guide.hidden = workbench?.platform === "fanuc";
   targetInput.disabled = false;
   runButton.textContent = "Run all stages";
 }
@@ -430,6 +434,25 @@ async function actuateGripper(closing, signal, plan) {
   paint(model);
 }
 
+async function reviewConstraints(run) {
+  if (!run.guided) return;
+  const source = $("stage-cost-code").textContent;
+  const pre = document.createElement("pre");
+  const snippet = document.createElement("code");
+  pre.append(snippet);
+  const count = stage.programs?.length ?? 1;
+  const step = guidedStep(run.signal, `Stage ${stages.indexOf(stage) + 1} / ${stages.length} · Python constraints`,
+    stage.title, "Demo source · review the cost functions before running the browser solver.",
+    pre, count === 1 ? "Solve & execute" : `Solve ${count} subgoals & execute`);
+  const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1200;
+  if (!duration) showPython(snippet, source);
+  else await Promise.race([step, animateMotion(duration, run.signal, elapsed => {
+    if (pre.isConnected) showPython(snippet, source.slice(0, Math.ceil(source.length * elapsed / duration)));
+  })]);
+  await step;
+  run.signal.throwIfAborted();
+}
+
 async function analyzeWorkbenchStage(run) {
   const { signal } = run;
   if (stageNumber() === 1) {
@@ -437,6 +460,7 @@ async function analyzeWorkbenchStage(run) {
     signal.throwIfAborted();
     restoreExecutionRGB();
   }
+  await reviewConstraints(run);
   const reconstructed = workbench.platform === "omni";
   if (stage.action === "close") await actuateGripper(1, signal);
   let start = world.pose;
@@ -476,6 +500,7 @@ async function analyzeWorkbenchStage(run) {
     });
     signal.throwIfAborted();
     if (!leg.accepted) throw new Error("The waypoint solver rejected this stage.");
+    run.paths++;
     plan = plan ? { ...leg,
       totalEvaluations: plan.totalEvaluations + leg.totalEvaluations,
       trials: [...plan.trials, ...leg.trials],
@@ -525,6 +550,7 @@ async function analyzeFanucStage(signal) {
       pose.slice(0, 3).every((value, axis) => Math.abs(value - expected[axis]) < .0001);
   });
   if (!plan.accepted || !matches) throw new Error("The GeoManip path could not be reproduced from the saved FANUC poses.");
+  activeRun.paths++;
   setProgress(2);
   await followPath(plan, signal, false, 0);
   await showExecutedBoundary(stage.motion.at(-1), signal, true);
@@ -604,6 +630,7 @@ async function analyzeStage(run, plans, targetAngle) {
   }
 
   restoreExecutionRGB();
+  await reviewConstraints(run);
   setProgress(1);
   reportActivity("Evaluating the geometric costs in Python…", "Evaluating geometric constraints…");
   const angles = Array.from(new Set([0, 15, 30, 45, 60, 75, 90, targetAngle])).sort((a, b) => a - b);
@@ -644,6 +671,7 @@ async function analyzeStage(run, plans, targetAngle) {
   });
   signal.throwIfAborted();
   if (!plan.accepted) throw new Error(`The live solver rejected the path. Maximum sampled radius error ${(plan.maxError * 1000).toFixed(2)} mm.`);
+  run.paths++;
   plans[mode] = plan;
   showStatement("interpolation", "dense_path = spline_interpolate_poses");
   setProgress(3);
@@ -668,10 +696,14 @@ export function prepareSolver(platform, signal) {
   });
 }
 
-async function runStages() {
+async function runStages(guided = false) {
   if (!stages.length || !sources) return;
   const run = new AbortController();
   activeRun = run;
+  run.guided = guided;
+  runBar.toggleAttribute("data-guided", guided);
+  guide.hidden = true;
+  run.paths = 0;
   prepareSolver(workbench?.platform ?? "omni", run.signal);
   load3D();
   results.clear();
@@ -699,7 +731,10 @@ async function runStages() {
       const before = index ? results.get(stages[index - 1]).after : startPose();
       presentStage(index, index === 0);
       setStage(phase, before);
-      runStage.textContent = `Running · Stage ${index + 1} of ${stages.length} · ${phase.title}`;
+      const count = phase.close || phase.hold ? 0 : phase.programs?.length ?? 1;
+      const mode = !count ? "Action only" : workbench?.platform === "fanuc" ? "Saved goal · live path" :
+        count === 1 ? "1 path solve" : `${count} path solves`;
+      runStage.textContent = `Stage ${index + 1}/${stages.length} · ${phase.title} · ${mode}`;
       reportActivity("Preparing the stage…");
       await analyzeStage(run, plans, target);
       run.signal.throwIfAborted();
@@ -712,7 +747,7 @@ async function runStages() {
       await new Promise(requestAnimationFrame);
       run.signal.throwIfAborted();
     }
-    const completed = `Completed ${stages.length} stages.`;
+    const completed = `Completed ${stages.length} stages · ${run.paths} paths solved.`;
     runStage.textContent = completed;
     reportActivity(`${completed}\n${status.value}`, "");
   } catch (error) {
@@ -727,6 +762,7 @@ async function runStages() {
   }
 }
 
+guide.addEventListener("click", () => void runStages(true));
 runButton.addEventListener("click", () => {
   if (activeRun) stopRun();
   else void runStages();

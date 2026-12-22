@@ -1,7 +1,7 @@
 import { fridgeConstraints, omniTasks, releaseRepository, repository } from "./task-catalog.js?v=9";
 import { bindStageCode, showPython } from "../views/code-view.js";
-import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=10";
-import { configureRun, load3D, prepareSolver } from "./run-controller.js?v=19";
+import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=11";
+import { configureRun, load3D, prepareSolver } from "./run-controller.js?v=20";
 import { loadWorkbench, prepareWorkbench } from "./task-data.js?v=8";
 
 const $ = (id) => document.getElementById(id);
