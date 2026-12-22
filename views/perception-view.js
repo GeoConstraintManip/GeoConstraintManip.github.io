@@ -36,7 +36,7 @@ let candidateData;
 let workbenchVision;
 let fanucRecording = false;
 
-function loadKeyframes() {
+export function loadKeyframes() {
   keyframes ??= fetch("assets/fridge/keyframes.json").then((response) => {
     if (!response.ok) throw new Error("Segmentation data could not load.");
     return response.json();
@@ -63,7 +63,7 @@ function loadLayer(key, part) {
   return layers.get(url);
 }
 
-function loadCandidates() {
+export function loadCandidates() {
   candidates ??= fetch(`${samAssets}/candidates.json`).then((response) => {
     if (!response.ok) throw new Error("SAM candidates could not load.");
     return response.json();

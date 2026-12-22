@@ -2,7 +2,7 @@ import { createPythonClient } from "../compute/python-client.js?v=7";
 import { bindStageCode, showPython } from "../views/code-view.js";
 import { guidedStep, compareFridgeProposals, drawHingeResult, focusFridgeParts, followExecutionVideo, graspCostInput,
   hingeSegmentationInput, preloadExecutionVideo, rankProposals, revealFridgeMask, revealWorkbenchMask,
-  restoreExecutionRGB, setPlaybackActive, showExecutedBoundary, showFridgeExecutionFrame, showWorkbenchSensor } from "../views/perception-view.js?v=11";
+  restoreExecutionRGB, setPlaybackActive, showExecutedBoundary, showFridgeExecutionFrame, showWorkbenchSensor } from "../views/perception-view.js?v=12";
 
 const $ = (id) => document.getElementById(id);
 const evaluate = createPythonClient();

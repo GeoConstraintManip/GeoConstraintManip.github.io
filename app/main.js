@@ -1,7 +1,8 @@
+import { mountParser } from "./parser.js";
 import { fridgeConstraints, omniTasks, releaseRepository, repository } from "./task-catalog.js?v=9";
 import { bindStageCode, showPython } from "../views/code-view.js";
-import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=11";
-import { configureRun, load3D, prepareSolver } from "./run-controller.js?v=20";
+import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=12";
+import { configureRun, load3D, prepareSolver } from "./run-controller.js?v=21";
 import { loadWorkbench, prepareWorkbench } from "./task-data.js?v=8";
 
 const $ = (id) => document.getElementById(id);
@@ -224,6 +225,7 @@ try {
   if (!sources.parser || !Array.isArray(frameSources.fridge)) throw new Error("Incomplete demo manifest.");
   setSegmentationSource(sources.parser);
   mountWorkbench();
+  mountParser(sources.hinge_mask.source);
   // Scrolling from the landing page does not fire hashchange. Start loading
   // before the first run, while leaving the hero video independent.
   const nearStudio = new IntersectionObserver(entries => {

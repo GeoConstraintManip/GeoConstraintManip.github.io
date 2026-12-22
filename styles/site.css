@@ -574,3 +574,67 @@ h2 {
 @media (max-width: 640px) {
   .long-horizon-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+#geometry-parser { scroll-margin-top: 72px; }
+#parser-lab {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(12px, 2vw, 22px);
+  box-shadow: var(--shadow-xs);
+}
+.parser-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+#parser-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#parser-options button {
+  background: var(--inst-surface);
+  color: var(--inst-text);
+  border: 2px solid transparent;
+  border-radius: 9px;
+  padding: 4px;
+  font: .78rem var(--mono);
+}
+#parser-options img { width: 100%; height: clamp(74px, 10vw, 130px); object-fit: contain; }
+#parser-options button:hover { border-color: var(--inst-accent); }
+#parser-options button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-ink); }
+.parser-output { text-align: center; }
+.parser-output :is(img,canvas) {
+  width: 100%;
+  height: clamp(220px, 30vw, 350px);
+  object-fit: contain;
+  background: var(--inst-bg);
+  border-radius: 10px;
+}
+#parser-message { margin: 10px auto; color: var(--text-secondary); font-size: .9rem; min-height: 3em; }
+#parser-program, #parser-toggle { font-size: .9rem; }
+#parser-program select { font: inherit; padding: 5px; border: 1px solid var(--border-strong); border-radius: 6px; }
+#parser-program pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: .78rem/1.5 var(--mono);
+  padding: 14px;
+  margin: 12px 0;
+  max-height: 360px;
+  overflow: auto;
+  color: var(--inst-text);
+  background: var(--inst-bg);
+  border-radius: 10px;
+}
+#parser-code .py-word { color: #c084fc; }
+#parser-code .py-comment { color: var(--inst-muted); }
+#parser-run, #parser-refine { padding: 9px 16px; background: var(--accent); color: white; }
+#parser-paper summary { padding: 14px 0; cursor: pointer; color: var(--accent-ink); font-size: .9rem; }
+@media (max-width: 760px) {
+  #parser-lab .parser-figure-grid { grid-template-columns: 1fr; }
+  #parser-program pre { max-height: 210px; }
+}
