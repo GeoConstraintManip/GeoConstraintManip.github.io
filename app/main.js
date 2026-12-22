@@ -1,7 +1,7 @@
 import { fridgeConstraints, omniTasks, releaseRepository, repository } from "./task-catalog.js?v=9";
 import { bindStageCode, showPython } from "../views/code-view.js";
-import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=9";
-import { configureRun, load3D, prepareSolver } from "./run-controller.js?v=18";
+import { setSegmentationSource, showStagePerception } from "../views/perception-view.js?v=10";
+import { configureRun, load3D, prepareSolver } from "./run-controller.js?v=19";
 import { loadWorkbench, prepareWorkbench } from "./task-data.js?v=8";
 
 const $ = (id) => document.getElementById(id);
@@ -224,6 +224,14 @@ try {
   if (!sources.parser || !Array.isArray(frameSources.fridge)) throw new Error("Incomplete demo manifest.");
   setSegmentationSource(sources.parser);
   mountWorkbench();
+  // Scrolling from the landing page does not fire hashchange. Start loading
+  // before the first run, while leaving the hero video independent.
+  const nearStudio = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    nearStudio.disconnect();
+    prepareSolver("omni");
+  }, { rootMargin: "360px 0px" });
+  nearStudio.observe($("studio"));
   const prepareStudio = () => {
     if (["#studio", "#omnigibson"].includes(location.hash)) prepareSolver("omni");
   };

@@ -58,7 +58,11 @@ async function evaluateRequest(data) {
     const goal = kind === "workbench-goal";
     const live = goal || kind === "fridge-path" || kind === "workbench-path";
     if (live && !pathSolver && data.stream) self.postMessage({ id: data.id, progress: { phase: "loading-scipy" } });
+    if (kind === "fridge-grasp" && data.stream && !pathSolver) {
+      self.postMessage({ id: data.id, progress: { phase: "loading-python" } });
+    }
     const python = await runtime;
+    if (kind === "fridge-grasp" && data.stream) self.postMessage({ id: data.id, progress: { phase: "evaluating" } });
     if (live) await preparePathSolver();
     const evaluate = goal ? python.globals.get("solve_workbench_goal") : live ? pathSolver : python.globals.get("evaluate");
     if (live && data.stream) self.postMessage({ id: data.id, progress: { phase: "solving" } });

@@ -1,8 +1,8 @@
-import { createPythonClient } from "../compute/python-client.js?v=6";
+import { createPythonClient } from "../compute/python-client.js?v=7";
 import { bindStageCode, showPython } from "../views/code-view.js";
 import { compareFridgeProposals, drawHingeResult, focusFridgeParts, followExecutionVideo, graspCostInput,
   hingeSegmentationInput, preloadExecutionVideo, rankProposals, revealFridgeMask, revealWorkbenchMask,
-  restoreExecutionRGB, setPlaybackActive, showExecutedBoundary, showFridgeExecutionFrame, showWorkbenchSensor } from "../views/perception-view.js?v=9";
+  restoreExecutionRGB, setPlaybackActive, showExecutedBoundary, showFridgeExecutionFrame, showWorkbenchSensor } from "../views/perception-view.js?v=10";
 
 const $ = (id) => document.getElementById(id);
 const evaluate = createPythonClient();
@@ -611,6 +611,8 @@ async function analyzeStage(run, plans, targetAngle) {
     { type: "door-template", source: stageCode("door"), pathSource: stageCode("fridge_hinge_path"),
       stageNumber: stageNumber(), angles, targetAngle, trace: true };
   const score = await evaluate(costInput, { signal, onProgress: (event) => {
+    if (event.phase === "loading-python") reportActivity("Loading Python and NumPy for the first run…");
+    if (event.phase === "evaluating") reportActivity("Evaluating geometric constraints…");
     if (event.kind === "line") traceLine(event);
     if (event.kind === "grasp") status.value = `Grasp pose ${event.index} · approach ${event.terms[0].toFixed(3)} · binormal ${event.terms[1].toFixed(3)}`;
     if (event.kind === "angle") {
@@ -636,6 +638,7 @@ async function analyzeStage(run, plans, targetAngle) {
       if (!candidate) return;
       showStatement("path_obj", grasp ? "poses_quat, num_poses =" : "path_constraint_cost += np.clip");
       paint({ trial: candidate });
+      runActivity.textContent = `${algorithm} · evaluation ${candidate.index} · best cost ${candidate.best.toFixed(4)}`;
       status.value = `Solving live · evaluation ${candidate.index}\nCost ${candidate.cost.toFixed(4)} · best ${candidate.best.toFixed(4)}`;
     },
   });

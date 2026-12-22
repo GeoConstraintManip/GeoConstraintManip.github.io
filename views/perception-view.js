@@ -54,7 +54,7 @@ function loadLayer(key, part) {
     layers.set(url, new Promise((resolve, reject) => {
       image.onload = () => resolve(image);
       image.onerror = () => reject(new Error("A segmentation layer could not load."));
-      image.src = url;
+      image.src = document.querySelector(`link[data-mask="${url}"]`)?.href ?? url;
     }).catch((error) => {
       layers.delete(url);
       throw error;
@@ -135,6 +135,11 @@ function showDescription(label, description, linkText, path) {
 
 export function showStagePerception(key, stageReference, stageTitle, vision, recordedInIsaac = false) {
   fanucRecording = recordedInIsaac;
+  if (key === "closed") {
+    // Reuse the cached promises when the mask animation begins.
+    Promise.all([loadKeyframes(), loadCandidates(), loadLayer("selected", "door"),
+      loadLayer("selected", "handle")]).catch(() => {}); // Foreground requests retry.
+  }
   viewer.toggleAttribute("data-fanuc", fanucRecording);
   if (workbenchVision !== vision) candidateData = undefined;
   workbenchVision = vision;
